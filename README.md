@@ -1,5 +1,7 @@
 # VendorGuard: AI-assisted vendor security assessment
 
+**Live demo:** https://claude.ai/artifact/C8LjirnJKd6TZNCvxKYJfy
+
 VendorGuard is a third-party risk management (TPRM) tool. It takes a vendor security questionnaire and:
 
 1. **identifies control gaps**: missing, partial, unanswered, unsupported, or "yes, but…" answers
