@@ -1,6 +1,6 @@
 # VendorGuard: AI-assisted vendor security assessment
 
-**Live demo:** https://claude.ai/artifact/C8LjirnJKd6TZNCvxKYJfy
+**Live demo:** https://mounikasramesh.github.io/vendor-risk-assessor/demo/
 
 VendorGuard is a third-party risk management (TPRM) tool. It takes a vendor security questionnaire and:
 
