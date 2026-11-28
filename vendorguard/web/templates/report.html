@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ v.vendor.name }}: Vendor Security Assessment</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="report">
+  <div class="confidential">CONFIDENTIAL · Internal use only · Do not forward outside the organization</div>
+  {% if a.state != State.PUBLISHED %}<div class="watermark">DRAFT</div>{% endif %}
+  <main>
+    <p><a href="{{ url_for('view', aid=a.id) }}">← Back to assessment</a></p>
+    <h1>Vendor Security Assessment: {{ v.vendor.name }}</h1>
+    <table class="grid compact meta-table"><tbody>
+      <tr><th>Service</th><td>{{ v.vendor.service }}</td></tr>
+      <tr><th>Data in scope</th><td>{{ v.vendor.data_types|join(', ') }} ({{ v.vendor.data_classification }})</td></tr>
+      <tr><th>Inherent / residual risk</th><td><span class="pill {{ v.inherent_risk.rating|sevclass }}">{{ v.inherent_risk.rating }} {{ v.inherent_risk.score }}</span> → <span class="pill {{ v.residual_risk.rating|sevclass }}">{{ v.residual_risk.rating }} {{ v.residual_risk.score }}</span></td></tr>
+      <tr><th>Independent assurance</th><td>{{ v.certification.summary }}</td></tr>
+      <tr><th>Status</th><td>{% if a.state == State.PUBLISHED %}Published {{ v.published_at }}, prepared by {{ v.created_by }}, approved by {{ v.approved_by }}{% else %}{{ a.state.value }}: not approved{% endif %}</td></tr>
+      <tr><th>AI assistance</th><td>{{ 'Yes. All AI output was reviewed by a human.' if v.ai_assisted else 'No, rules engine only' }}</td></tr>
+      {% if a.published_hash %}<tr><th>SHA-256</th><td><code>{{ a.published_hash }}</code></td></tr>{% endif %}
+    </tbody></table>
+
+    <h2>Executive summary</h2>
+    <p>{{ v.executive_summary }}</p>
+
+    <h2>Findings</h2>
+    <table class="grid">
+      <thead><tr><th>ID</th><th>Severity</th><th>Finding</th><th>ISO 27001</th><th>Remediation</th><th>Target</th></tr></thead>
+      <tbody>
+      {% for f in v.findings %}
+        <tr>
+          <td>{{ f.id }}</td>
+          <td><span class="pill {{ f.severity|sevclass }}">{{ f.severity }}</span></td>
+          <td><b>{{ f.title }}</b>{% if f.source == 'ai' %} <span class="tag ai">AI</span>{% endif %}<div class="small">{{ f.rationale }}</div>{% if f.reviewer_note %}<div class="small muted">Reviewer: {{ f.reviewer_note }}</div>{% endif %}</td>
+          <td class="small">{% for c in f.iso_controls %}A.{{ c }}<br>{% endfor %}{{ f.isms_clauses|join(', ') }}</td>
+          <td class="small">{{ f.remediation.action }}{% if f.remediation.contract_clause %}<div class="muted"><i>Clause: {{ f.remediation.contract_clause }}</i></div>{% endif %}</td>
+          <td class="small">{{ f.remediation.target_days ~ ' days' if f.remediation.target_days else 'n/a' }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+
+    <h2>Remediation plan</h2>
+    {% for bucket, items in plan.items() %}<h3>{{ bucket }}</h3><ul>{% for f in items %}<li>{{ f.id }}: {{ f.title }}</li>{% endfor %}</ul>{% endfor %}
+
+    {% if a.certification.reliance == 'full_mapping' %}
+    <h2>ISO/IEC 27001:2022 gap mapping</h2>
+    <table class="grid compact"><thead><tr><th>Control</th><th>Name</th><th>Status</th></tr></thead><tbody>
+      {% for c in v.iso_mapping %}<tr><td>A.{{ c.control_id }}</td><td>{{ c.name }}</td><td><span class="cs-badge cs-{{ c.status }}">{{ c.status }}</span></td></tr>{% endfor %}
+    </tbody></table>
+    {% endif %}
+    <p class="muted small">Control references use ISO/IEC 27001:2022 identifiers and short names only. Questionnaire answers are self-reported by the vendor.</p>
+  </main>
+</body>
+</html>

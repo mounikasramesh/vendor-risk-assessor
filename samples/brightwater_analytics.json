@@ -1,0 +1,344 @@
+{
+  "questionnaire_version": "2026.11",
+  "submitted": "2026-11-10",
+  "vendor": {
+    "name": "Brightwater Analytics",
+    "service": "Product analytics SaaS that ingests customer usage events",
+    "data_types": [
+      "PII",
+      "internal"
+    ],
+    "data_classification": "confidential",
+    "business_criticality": "medium",
+    "access_level": "read",
+    "record_volume": ">1m",
+    "hosting": "Multi-AZ cloud deployment",
+    "regions": [
+      "US",
+      "EU"
+    ],
+    "subprocessors": [
+      "Cobaltline Cloud",
+      "Skerry Support Desk"
+    ],
+    "contacts": [
+      {
+        "name": "Imani Ostrova",
+        "email": "security@brightwater-analytics.example",
+        "role": "CISO"
+      }
+    ]
+  },
+  "certifications": [
+    {
+      "type": "SOC2",
+      "report_type": "Type II",
+      "period_start": "2025-07-01",
+      "period_end": "2026-06-30",
+      "auditor": "Hollis & Grange LLP",
+      "trust_criteria": [
+        "Security",
+        "Availability",
+        "Confidentiality"
+      ],
+      "qualified_opinion": false,
+      "exceptions_noted": 2
+    }
+  ],
+  "responses": [
+    {
+      "id": "GOV-01",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "gov-01-evidence.pdf"
+      ]
+    },
+    {
+      "id": "GOV-02",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "gov-02-evidence.pdf"
+      ]
+    },
+    {
+      "id": "GOV-03",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "gov-03-evidence.pdf"
+      ]
+    },
+    {
+      "id": "GOV-04",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "gov-04-evidence.pdf"
+      ]
+    },
+    {
+      "id": "TPR-01",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "tpr-01-evidence.pdf"
+      ]
+    },
+    {
+      "id": "TPR-02",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "tpr-02-evidence.pdf"
+      ]
+    },
+    {
+      "id": "HR-01",
+      "answer": "na",
+      "comment": "Not required in all jurisdictions.",
+      "evidence": []
+    },
+    {
+      "id": "HR-02",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "hr-02-evidence.pdf"
+      ]
+    },
+    {
+      "id": "HR-03",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "hr-03-evidence.pdf"
+      ]
+    },
+    {
+      "id": "HR-04",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "hr-04-evidence.pdf"
+      ]
+    },
+    {
+      "id": "AST-01",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "ast-01-evidence.pdf"
+      ]
+    },
+    {
+      "id": "DAT-01",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "dat-01-evidence.pdf"
+      ]
+    },
+    {
+      "id": "DAT-02",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "dat-02-evidence.pdf"
+      ]
+    },
+    {
+      "id": "DAT-03",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "dat-03-evidence.pdf"
+      ]
+    },
+    {
+      "id": "DAT-04",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "dat-04-evidence.pdf"
+      ]
+    },
+    {
+      "id": "DAT-05",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "dat-05-evidence.pdf"
+      ]
+    },
+    {
+      "id": "DAT-06",
+      "answer": "yes",
+      "comment": "Prohibited by policy; synthetic data is generated for staging.",
+      "evidence": []
+    },
+    {
+      "id": "DAT-07",
+      "answer": "partial",
+      "comment": "DLP on email and endpoints; cloud storage DLP is being rolled out.",
+      "evidence": []
+    },
+    {
+      "id": "PRV-01",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "prv-01-evidence.pdf"
+      ]
+    },
+    {
+      "id": "IAM-01",
+      "answer": "yes",
+      "comment": "Enforced via SSO for all staff, except the legacy billing admin console, which is migrating by Q1.",
+      "evidence": [
+        "idp-mfa-policy.png"
+      ]
+    },
+    {
+      "id": "IAM-02",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "iam-02-evidence.pdf"
+      ]
+    },
+    {
+      "id": "IAM-03",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "iam-03-evidence.pdf"
+      ]
+    },
+    {
+      "id": "IAM-04",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "iam-04-evidence.pdf"
+      ]
+    },
+    {
+      "id": "OPS-01",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "ops-01-evidence.pdf"
+      ]
+    },
+    {
+      "id": "OPS-02",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "ops-02-evidence.pdf"
+      ]
+    },
+    {
+      "id": "OPS-03",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "ops-03-evidence.pdf"
+      ]
+    },
+    {
+      "id": "OPS-04",
+      "answer": "yes",
+      "comment": "Logs retained 13 months in an immutable bucket.",
+      "evidence": []
+    },
+    {
+      "id": "OPS-05",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "ops-05-evidence.pdf"
+      ]
+    },
+    {
+      "id": "OPS-06",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "ops-06-evidence.pdf"
+      ]
+    },
+    {
+      "id": "NET-01",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "net-01-evidence.pdf"
+      ]
+    },
+    {
+      "id": "DEV-01",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "dev-01-evidence.pdf"
+      ]
+    },
+    {
+      "id": "DEV-02",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "dev-02-evidence.pdf"
+      ]
+    },
+    {
+      "id": "CLD-01",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "cld-01-evidence.pdf"
+      ]
+    },
+    {
+      "id": "INC-01",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "inc-01-evidence.pdf"
+      ]
+    },
+    {
+      "id": "INC-02",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "inc-02-evidence.pdf"
+      ]
+    },
+    {
+      "id": "BCP-01",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "bcp-01-evidence.pdf"
+      ]
+    },
+    {
+      "id": "BCP-02",
+      "answer": "yes",
+      "comment": "DR test performed annually; last test in March 2026.",
+      "evidence": []
+    },
+    {
+      "id": "PHY-01",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "phy-01-evidence.pdf"
+      ]
+    }
+  ]
+}

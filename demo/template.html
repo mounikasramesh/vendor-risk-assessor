@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VendorGuard demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, exact instrument for a risk analyst; facts first, no flourish
+   IDEA: a calibrated gauge. The vendor's risk is read off one long scale, the way you'd read a meter
+   PICTURE: a full-width 0–100 risk scale with an inherent marker and an orange residual pointer, plus a severity strip
+   COLOUR and TYPE: aluminium #e9eaec, black ink, orange #ff4f00 pointer; night #141517. Geist 500 + Geist
+   LAYOUT: readout above the scale, workflow controls below, then findings, ISO grid, plan, AI boundary, audit */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f6f6f7,#1c1d20);--ink:light-dark(#111214,#ececee);--mut:light-dark(#5d6168,#9a9ea6);--line:light-dark(#c9cbcf,#2e3035);--acc:#ff4f00;
+--crit:light-dark(#c4142b,#ff5a6e);--high:light-dark(#d94300,#ff7a3d);--med:light-dark(#9a7400,#e0b43a);--low:light-dark(#2f6f50,#5fbf8f);--info:light-dark(#6b7078,#8d929a);
+--gap:light-dark(#f6d5d9,#4a1f25);--part:light-dark(#f3e6bf,#41371b);--met:light-dark(#d3e8dc,#1e3a2c);--na:light-dark(#dfe0e3,#25272b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:500;margin:0;text-wrap:balance}h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05}h2{font-size:24px;line-height:1.15;margin-bottom:12px}h3{font-size:16px;font-weight:600;margin:18px 0 8px}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.mono{font-family:"Geist Mono",ui-monospace,monospace}.mut{color:var(--mut)}.sm{font-size:14px}
+button,select,textarea,input{font:inherit;font-size:16px;color:var(--ink)}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+select,input,textarea{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px max(5vw,16px);border-bottom:1px solid var(--line)}
+.brand{font-weight:600;letter-spacing:-.01em}.brand b{color:var(--acc)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.read{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:end}
+.nums{display:flex;gap:28px;justify-content:flex-end;flex-wrap:wrap}.num .v{font-size:clamp(40px,6vw,64px);font-weight:500;line-height:1;font-variant-numeric:tabular-nums}.num .l{font-size:14px;color:var(--mut)}
+.num.res .v{color:var(--acc)}
+.scale{position:relative;margin:28px 0 8px;height:118px}
+.track{position:absolute;left:0;right:0;top:46px;height:22px;display:flex;border-radius:3px;overflow:hidden}
+.track div{height:100%;border-right:1px solid var(--bg)}
+.ticks{position:absolute;left:0;right:0;top:70px;height:12px;background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 10%)}
+.tickl{position:absolute;top:48px;font-size:13px;line-height:18px;color:var(--ink);opacity:.7;transform:translateX(-50%);white-space:nowrap}
+.mark{position:absolute;top:0;transform:translateX(-50%);text-align:center;transition:left .6s cubic-bezier(.2,.8,.2,1)}
+.mark .t{font-size:13px;white-space:nowrap;padding:2px 8px;border-radius:4px}.mark .stem{width:2px;height:24px;margin:2px auto 0;background:currentColor}
+.mark.inh{color:var(--mut);top:44px}.mark.inh .stem{height:34px;margin:0 auto 2px}.mark.inh .t{border:1px solid var(--line);background:var(--panel)}
+.mark.res{color:var(--acc)}.mark.res .t{background:var(--acc);color:#fff}.mark.res .stem{height:48px;width:3px}
+.strip{display:flex;height:10px;border-radius:3px;overflow:hidden;margin:6px 0}.strip div{height:100%}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;margin-top:10px}
+.pill{display:inline-block;padding:1px 8px;border-radius:4px;font-size:13px;font-weight:600;white-space:nowrap;color:#fff}
+.Critical{background:var(--crit)}.High{background:var(--high)}.Medium{background:var(--med)}.Low{background:var(--low)}.Info{background:var(--info)}
+.flow{background:var(--panel);border-block:1px solid var(--line)}
+.steps{display:flex;gap:0;margin-bottom:14px}.steps span{flex:1;padding:8px 4px;border-bottom:3px solid var(--line);font-size:14px;color:var(--mut);text-align:center}
+.steps .done{border-color:var(--ink);color:var(--ink)}.steps .cur{border-color:var(--acc);color:var(--ink);font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.acts input[type=text]{flex:1;min-width:200px}
+.msg{margin-top:10px;font-size:14px;min-height:22px}.msg.err{color:var(--crit)}
+.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line)}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:6px;font-size:15px}.scroll a:hover{background:var(--panel)}
+@media(min-width:900px){.scroll{position:sticky;top:0;background:var(--bg);z-index:3}}
+html{scroll-padding-top:72px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.f{border-top:1px solid var(--line);padding:4px 0}
+.f summary{list-style:none;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;cursor:pointer;min-height:44px}
+.f summary::-webkit-details-marker{display:none}.f .id{font-size:13px;color:var(--mut)}
+.disp{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);white-space:nowrap}.disp.pending{border-color:var(--med);color:var(--med)}.disp.accepted{color:var(--low);border-color:var(--low)}.disp.dismissed{text-decoration:line-through;color:var(--mut)}.disp.modified{color:var(--ink);border-color:var(--ink)}
+.f.dis summary{opacity:.5}
+.body{padding:0 0 16px 0;display:grid;gap:10px;max-width:880px}
+.vend{border-left:3px solid var(--line);padding:4px 12px;font-size:15px}
+.rem{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:15px}.rem p{margin:4px 0}
+.refs{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut)}
+.rev{display:flex;flex-wrap:wrap;gap:8px}.rev input{flex:1;min-width:180px}
+.ai{font-size:12px;font-weight:600;color:var(--acc);border:1px solid var(--acc);border-radius:4px;padding:1px 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:4px}
+.c{padding:7px 9px;border-radius:4px;font-size:13px;line-height:1.3;min-height:56px}.c b{display:block;font-family:"Geist Mono",monospace;font-weight:500}
+.gap{background:var(--gap)}.partial{background:var(--part)}.met{background:var(--met)}.not_assessed{background:var(--na);color:var(--mut)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin:8px 0}.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:500;color:var(--mut);font-size:14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;font:13px/1.5 "Geist Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;margin:0}
+.red{background:color-mix(in srgb,var(--acc) 22%,transparent);border-radius:3px}
+.plan li{margin:6px 0}.plan{padding-left:20px}
+.log li{font-size:14px;padding:6px 0;border-bottom:1px solid var(--line);list-style:none;display:grid;grid-template-columns:3em 9em minmax(0,1fr) auto;gap:10px}.log{padding:0;margin:0}
+textarea{width:100%;min-height:180px;font:13px/1.5 "Geist Mono",monospace}
+.note{font-size:14px;color:var(--mut);border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:760px){.read,.two{grid-template-columns:1fr}.nums{justify-content:flex-start}.log li{grid-template-columns:2.5em minmax(0,1fr)}.log li .h{display:none}.f summary{grid-template-columns:auto minmax(0,1fr) auto}.f summary .id{display:none}}
+@media(prefers-reduced-motion:reduce){.mark{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Vendor<b>Guard</b> <span class="mut sm">vendor security assessment</span></div>
+  <div class="seg" id="samples" role="group" aria-label="Sample vendor"></div>
+  <div class="seg" id="roles" role="group" aria-label="Acting as">
+    <button data-role="analyst" aria-pressed="true">Alice · analyst</button>
+    <button data-role="reviewer" aria-pressed="false">Bob · reviewer</button>
+  </div>
+</header>
+
+<section class="band"><div class="wrap">
+  <div class="read">
+    <div>
+      <h1 id="vname"></h1>
+      <div class="mut" id="vsvc"></div>
+      <div class="facts" id="facts"></div>
+    </div>
+    <div class="nums">
+      <div class="num"><div class="v" id="ninh"></div><div class="l">Inherent risk</div></div>
+      <div class="num res"><div class="v" id="nres"></div><div class="l">Residual risk</div></div>
+    </div>
+  </div>
+  <div class="scale" id="scale" aria-hidden="true">
+    <div class="track"><div style="width:30%;background:var(--met)"></div><div style="width:20%;background:var(--part)"></div><div style="width:20%;background:color-mix(in srgb,var(--high) 35%,var(--bg))"></div><div style="width:30%;background:var(--gap)"></div></div>
+    <div class="ticks"></div>
+    <span class="tickl" style="left:15%">Low</span><span class="tickl" style="left:40%">Moderate</span><span class="tickl" style="left:60%">High</span><span class="tickl" style="left:85%">Critical</span>
+    <div class="mark inh" id="minh"><div class="stem"></div><div class="t"></div></div>
+    <div class="mark res" id="mres"><div class="t"></div><div class="stem"></div></div>
+  </div>
+  <div class="strip" id="strip"></div>
+  <div class="facts" id="sevs"></div>
+</div></section>
+
+<section class="band flow"><div class="wrap">
+  <h2>Human review</h2>
+  <div class="steps" id="steps"></div>
+  <div class="acts" id="acts"></div>
+  <div class="msg" id="msg" role="status"></div>
+</div></section>
+
+<nav class="scroll" aria-label="Sections"><a href="#summary">Summary</a><a href="#findings">Findings</a><a href="#iso">ISO 27001 mapping</a><a href="#plan">Remediation plan</a><a href="#boundary">AI data boundary</a><a href="#audit">Audit trail</a><a href="#own">Try your own</a></nav>
+
+<section class="band" id="summary"><div class="wrap"><h2>Executive summary</h2><p id="sum" style="max-width:78ch"></p></div></section>
+
+<section class="band" id="findings"><div class="wrap">
+  <h2>Findings</h2>
+  <div class="filters" id="filters"></div>
+  <div id="flist"></div>
+</div></section>
+
+<section class="band" id="iso"><div class="wrap">
+  <h2>ISO/IEC 27001:2022 mapping</h2>
+  <p class="mut" id="isonote" style="max-width:78ch"></p>
+  <div class="legend"><span><i class="gap"></i>Gap</span><span><i class="partial"></i>Partial</span><span><i class="met"></i>Met</span><span><i class="not_assessed"></i>Not assessed by questionnaire</span></div>
+  <div id="isogrid"></div>
+  <h3>ISMS clauses 4–10 readiness</h3>
+  <table><thead><tr><th>Clause</th><th>Area</th><th>Status</th></tr></thead><tbody id="isms"></tbody></table>
+</div></section>
+
+<section class="band" id="plan"><div class="wrap"><h2>Remediation plan</h2><div id="planb"></div></div></section>
+
+<section class="band" id="boundary"><div class="wrap">
+  <h2>What the AI is allowed to see</h2>
+  <p class="mut" style="max-width:78ch">Before the optional LLM call, names are pseudonymized and secrets and identifiers are masked. Contacts and evidence file names are dropped. Restricted data is never sent. The model's output is schema-checked and advisory: every AI finding needs a human disposition.</p>
+  <p id="rcounts" class="sm"></p>
+  <div class="two"><div><h3>Vendor's original free text</h3><pre id="orig"></pre></div><div><h3>Payload sent to the model</h3><pre id="redp"></pre></div></div>
+</div></section>
+
+<section class="band" id="audit"><div class="wrap">
+  <h2>Audit trail</h2>
+  <p class="mut sm">Each entry carries the SHA-256 of the previous one, so editing or deleting an entry breaks the chain.</p>
+  <ul class="log" id="log"></ul>
+</div></section>
+
+<section class="band" id="own"><div class="wrap">
+  <h2>Try your own questionnaire</h2>
+  <p class="mut sm">Paste JSON in the repository's questionnaire format. It is analyzed in this page only and never leaves your browser.</p>
+  <textarea id="paste" spellcheck="false" aria-label="Questionnaire JSON"></textarea>
+  <div class="acts" style="margin-top:8px"><button class="pri" id="run">Analyze</button><button id="loadex">Load the current sample as a starting point</button></div>
+  <div class="msg" id="pmsg" role="status"></div>
+  <p class="note">The vendors, people and questionnaires here are fictional. This page runs the VendorGuard rules engine in your browser; the LLM layer, AES-256-GCM storage and server-side role enforcement live in the Python app. Control references are ISO/IEC 27001:2022 identifiers and short names only.</p>
+</div></section>
+
+<script>/*__ENGINE__*/</script>
+<script>
+{
+const DATA = /*__DATA__*/;
+VG.init(DATA);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const SEV = VG.SEV, STEPS = ["draft", "in_review", "approved", "published"], LABEL = { draft: "Draft", in_review: "Human review", approved: "Approved", published: "Published", changes_requested: "Changes requested" };
+const USERS = { analyst: "alice", reviewer: "bob" };
+const NICE = { larkspur_payroll: "Larkspur Payroll", brightwater_analytics: "Brightwater Analytics", quillfeather_crm: "Quillfeather CRM" };
+const store = {};
+let key = "larkspur_payroll", role = "analyst", filter = "All";
+
+async function sha(s) { try { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); } catch { return "unavailable"; } }
+const canon = o => JSON.stringify(o, (k, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(x => [x, v[x]])) : v);
+
+function rec(key) {
+  if (!store[key]) {
+    const q = key.startsWith("custom") ? store[key + "_q"] : DATA.samples[key];
+    store[key] = { q, a: VG.analyze(q), state: "draft", log: [], created_by: "alice", submitted_by: null, approved_by: null, hash: null };
+    audit(store[key], "alice", "assessment.created", `${store[key].a.findings.length} findings, rules engine`);
+  }
+  return store[key];
+}
+async function audit(r, actor, action, detail = "") {
+  const prev = r.log.length ? r.log[r.log.length - 1].hash : "0".repeat(64);
+  const e = { seq: r.log.length + 1, ts: new Date().toISOString().slice(11, 19), actor, action, detail, prev, hash: "…" };
+  r.log.push(e);
+  e.hash = await sha(canon({ ...e, hash: undefined }));
+  renderLog();
+}
+function say(t, err) { const m = $("msg"); m.textContent = t; m.className = "msg" + (err ? " err" : ""); }
+
+function act(name) {
+  const r = rec(key), me = USERS[role];
+  const fail = t => say(t, true);
+  if (name === "submit") { if (role !== "analyst") return fail("Only the analyst submits."); r.state = "in_review"; r.submitted_by = me; audit(r, me, "assessment.submitted"); say("Submitted. Switch to Bob (reviewer) to review."); }
+  if (name === "bulk") { let n = 0; r.a.findings.forEach(f => { if (f.source === "rules" && f.disposition === "pending") { f.disposition = "accepted"; f.by = me; n++; } }); audit(r, me, "finding.bulk_accept", `${n} rules findings (AI findings excluded)`); say(`Accepted ${n} rules findings.`); }
+  if (name === "changes") { const note = $("cnote").value.trim(); if (!note) return fail("Say what needs to change."); r.state = "changes_requested"; audit(r, me, "assessment.changes_requested", note); say("Returned to the analyst."); }
+  if (name === "approve") {
+    if ([r.created_by, r.submitted_by].includes(me)) return fail("Separation of duties: you can't approve your own assessment.");
+    const p = r.a.findings.filter(f => f.disposition === "pending");
+    if (p.length) return fail(`${p.length} finding(s) still need a disposition: ${p.slice(0, 6).map(f => f.id).join(", ")}${p.length > 6 ? "…" : ""}`);
+    r.a.summary = VG.summary(r.a); r.state = "approved"; r.approved_by = me; audit(r, me, "assessment.approved"); say("Approved. Publishing freezes the report.");
+  }
+  if (name === "publish") {
+    if (!$("conf").checked) return fail("Tick the confirmation to publish.");
+    r.state = "published";
+    const view = { vendor: r.a.vendor.name, residual: r.a.residual, summary: r.a.summary, approved_by: r.approved_by, findings: r.a.findings.filter(f => f.disposition !== "dismissed").map(f => ({ id: f.id, severity: f.severity, title: f.title, remediation: f.remediation.action })) };
+    sha(canon(view)).then(h => { r.hash = h; audit(r, me, "assessment.published", "sha256=" + h); say("Published and sealed: SHA-256 " + h.slice(0, 16) + "…"); render(); });
+  }
+  if (name === "reset") { delete store[key]; say("Reset."); }
+  render();
+}
+function dispose(fid) {
+  const r = rec(key), f = r.a.findings.find(x => x.id === fid), box = document.querySelector(`[data-f="${fid}"]`);
+  const d = box.querySelector("select[name=d]").value, sev = box.querySelector("select[name=s]").value, note = box.querySelector("input").value.trim();
+  if (!d) return say("Choose a disposition.", true);
+  if ((d === "dismissed" || d === "modified") && !note) return say("A justification is required to modify or dismiss.", true);
+  if (d === "modified" && sev) { f.severity = sev; f.remediation.days = VG.DAYS[sev]; }
+  f.disposition = d; f.note = note; f.by = USERS[role];
+  audit(r, USERS[role], "finding.dispositioned", `${fid} ${d}${note ? ": " + note : ""}`);
+  say(`${fid} ${d}.`); render();
+}
+
+function render() {
+  const r = rec(key), a = r.a, v = a.vendor;
+  document.querySelectorAll("#samples button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === key));
+  document.querySelectorAll("#roles button").forEach(b => b.setAttribute("aria-pressed", b.dataset.role === role));
+  $("vname").textContent = v.name; $("vsvc").textContent = v.service;
+  $("facts").innerHTML = [`Data: ${(v.data_types || []).join(", ")} · ${v.data_classification}`, `Criticality: ${v.business_criticality}`, `Access: ${(v.access_level || "").replace("_", "/")}`, a.cert.summary].map(x => `<span>${esc(x)}</span>`).join("");
+  $("ninh").textContent = a.inherent; $("nres").textContent = a.residual;
+  $("minh").style.left = a.inherent + "%"; $("minh").querySelector(".t").textContent = `Inherent ${a.inherent} · ${a.tier}`;
+  $("mres").style.left = a.residual + "%"; $("mres").querySelector(".t").textContent = `Residual ${a.residual} · ${a.residual_rating}`;
+  const live = a.findings.filter(f => f.disposition !== "dismissed"), cnt = Object.fromEntries(SEV.map(s => [s, live.filter(f => f.severity === s).length]));
+  $("strip").innerHTML = SEV.map(s => cnt[s] ? `<div class="${s}" style="width:${cnt[s] / live.length * 100}%"></div>` : "").join("");
+  $("sevs").innerHTML = SEV.filter(s => cnt[s]).map(s => `<span><span class="pill ${s}">${cnt[s]}</span> ${s}</span>`).join("") + `<span class="mut">control weakness ${Math.round(a.weakness * 100)}%</span>`;
+
+  const st = r.state === "changes_requested" ? "draft" : r.state, idx = STEPS.indexOf(st);
+  $("steps").innerHTML = STEPS.map((s, i) => `<span class="${i < idx ? "done" : i === idx ? "cur" : ""}">${i === 0 && r.state === "changes_requested" ? LABEL.changes_requested : LABEL[s]}</span>`).join("");
+  const pend = a.findings.filter(f => f.disposition === "pending").length;
+  let h = "";
+  if (["draft", "changes_requested"].includes(r.state)) h = role === "analyst" ? `<button class="pri" data-a="submit">Submit for review</button><span class="mut sm">You're the analyst. Submit, then switch to Bob.</span>` : `<span class="mut">Waiting for the analyst to submit.</span>`;
+  if (r.state === "in_review") h = role === "reviewer" ? `<button data-a="bulk">Accept pending rules findings</button><button class="pri" data-a="approve">Approve${pend ? ` (${pend} pending)` : ""}</button><input type="text" id="cnote" placeholder="What needs to change?" aria-label="Change request"><button data-a="changes">Request changes</button>` : `<span class="mut">In review. Switch to Bob (reviewer). Alice can't approve her own work.</span>`;
+  if (r.state === "approved") h = role === "reviewer" ? `<label class="sm" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="conf" style="min-height:auto;width:20px;height:20px"> I confirm this report was reviewed and may be shared internally</label><button class="pri" data-a="publish">Publish final report</button>` : `<span class="mut">Approved by Bob. Waiting for publication.</span>`;
+  if (r.state === "published") h = `<span>Published · approved by ${esc(r.approved_by)} · <span class="mono sm">SHA-256 ${esc((r.hash || "").slice(0, 24))}…</span></span><button data-a="reset">Start over</button>`;
+  $("acts").innerHTML = h;
+  $("sum").textContent = a.summary;
+
+  $("filters").innerHTML = ["All", ...SEV.filter(s => cnt[s]), "Pending"].map(s => `<button aria-pressed="${filter === s}" data-fl="${s}">${s}${s === "All" ? ` (${a.findings.length})` : s === "Pending" ? ` (${pend})` : ` (${cnt[s]})`}</button>`).join("");
+  document.querySelectorAll("#filters button").forEach(b => b.style.cssText = b.getAttribute("aria-pressed") === "true" ? "background:var(--ink);color:var(--bg)" : "");
+  const reviewing = r.state === "in_review" && role === "reviewer";
+  const shown = a.findings.filter(f => filter === "All" || f.severity === filter || (filter === "Pending" && f.disposition === "pending"));
+  $("flist").innerHTML = shown.map(f => `<details class="f ${f.disposition === "dismissed" ? "dis" : ""}" data-f="${f.id}">
+    <summary><span class="pill ${f.severity}">${f.severity}</span><span class="id mono">${f.id}</span><span>${esc(f.title)}</span><span class="disp ${f.disposition}">${f.disposition}</span></summary>
+    <div class="body">
+      <div class="refs"><span>${esc(f.domain)}</span>${f.iso.length ? `<span>ISO 27001: ${f.iso.map(c => `<abbr title="${esc(DATA.annex[c])}">A.${c}</abbr>`).join(", ")}</span>` : ""}${f.isms.length ? `<span>ISMS ${f.isms.join(", ")}</span>` : ""}${f.soc2.length ? `<span>SOC 2 ${f.soc2.join(", ")}</span>` : ""}${f.risk_score ? `<span>score ${f.risk_score}/25</span>` : ""}</div>
+      ${f.vendor_answer ? `<div class="vend"><b>${esc(f.question_id)}:</b> answered “${esc(f.vendor_answer)}”${f.vendor_comment ? `: <i>${esc(VG.redact(f.vendor_comment))}</i>` : ""}</div>` : ""}
+      <div>${esc(f.rationale)}</div>
+      <div class="rem"><p><b>Remediation${f.remediation.days ? ` · within ${f.remediation.days} days` : ""}:</b> ${esc(f.remediation.action)}</p>${f.remediation.compensating ? `<p><b>Interim:</b> ${esc(f.remediation.compensating)}</p>` : ""}${f.remediation.clause ? `<p><b>Contract clause:</b> <i>${esc(f.remediation.clause)}</i></p>` : ""}</div>
+      ${f.note ? `<div class="sm"><b>Reviewer (${esc(f.by)}):</b> ${esc(f.note)}</div>` : ""}
+      ${reviewing ? `<div class="rev"><select name="d" aria-label="Disposition"><option value="">Disposition</option><option value="accepted">Accept</option><option value="modified">Modify</option><option value="dismissed">Dismiss</option></select><select name="s" aria-label="New severity"><option value="">Keep severity</option>${SEV.map(s => `<option>${s}</option>`).join("")}</select><input type="text" placeholder="Justification (required to modify or dismiss)" aria-label="Justification"><button data-save="${f.id}">Save</button></div>` : ""}
+    </div></details>`).join("") || `<p class="mut">No findings match this filter.</p>`;
+
+  $("isonote").textContent = a.cert.reliable ? "Independent assurance is in place. Gaps below contradict that assurance, so verify them against the vendor's Statement of Applicability or SOC 2 report." : "The vendor has no assurance that can be relied on, so every answer is mapped to Annex A to give a certification-readiness view.";
+  const themes = ["Organizational", "People", "Physical", "Technological"];
+  $("isogrid").innerHTML = themes.map(t => `<h3>${t} controls</h3><div class="grid">${a.iso.filter(c => c.theme === t).map(c => `<div class="c ${c.status}" title="${esc(c.status.replace("_", " "))}${c.qs.length ? " · " + c.qs.join(", ") : ""}"><b>${c.id}</b>${esc(c.name)}</div>`).join("")}</div>`).join("");
+  $("isms").innerHTML = a.isms.map(c => `<tr><td class="mono">${c.id}</td><td>${esc(c.name)}</td><td><span class="c ${c.status}" style="min-height:0;padding:2px 8px">${c.status.replace("_", " ")}</span></td></tr>`).join("");
+
+  const b = {};
+  live.forEach(f => { const k = f.severity === "Critical" ? "Before contract signature or data sharing (30 days)" : f.remediation.days ? `Within ${f.remediation.days} days` : "Track at next periodic review"; (b[k] = b[k] || []).push(f); });
+  const ord = k => k.startsWith("Before") ? 0 : k.startsWith("Track") ? 999 : parseInt(k.replace(/\D/g, ""));
+  $("planb").innerHTML = Object.keys(b).sort((x, y) => ord(x) - ord(y)).map(k => `<h3>${k}</h3><ul class="plan">${b[k].map(f => `<li><span class="mono sm">${f.id}</span> ${esc(f.title)}</li>`).join("")}</ul>`).join("");
+
+  const p = VG.prepareForLLM(r.q);
+  const raw = (r.q.responses || []).filter(x => x.comment).map(x => `${x.id}: ${x.comment}`).join("\n");
+  const contacts = (v.contacts || []).map(c => `contact: ${c.name} <${c.email || ""}>`).join("\n");
+  $("orig").textContent = `vendor: ${v.name}\n${contacts}\nsubprocessors: ${(v.subprocessors || []).join(", ")}\n\n${raw}`;
+  $("redp").innerHTML = esc(JSON.stringify({ responses: p.payload.responses.filter(x => x.comment), vendor: p.payload.vendor }, null, 1)).replace(/(VENDOR-A|CONTACT-\d(?:-EMAIL)?|SUBPROCESSOR-\d|\[REDACTED_[A-Z_]+\])/g, '<span class="red">$1</span>');
+  $("rcounts").textContent = p.blocked ? "This vendor's data is classified restricted, so nothing would be sent to the model." : "Masked: " + (Object.entries(p.counts).map(([k, n]) => `${n} ${k}`).join(", ") || "nothing to mask") + ". Contacts and evidence file names dropped.";
+  renderLog();
+}
+function renderLog() {
+  const r = store[key]; if (!r) return;
+  $("log").innerHTML = r.log.slice().reverse().map(e => `<li><span class="mono mut">#${e.seq}</span><span class="mono mut">${e.ts} · ${esc(e.actor)}</span><span><b>${esc(e.action)}</b> ${esc(e.detail)}</span><span class="mono mut h">${esc(e.hash.slice(0, 10))}</span></li>`).join("");
+}
+
+$("samples").innerHTML = Object.keys(DATA.samples).map(k => `<button data-k="${k}">${NICE[k] || k}</button>`).join("");
+document.addEventListener("click", e => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.k) { key = t.dataset.k; filter = "All"; say(""); render(); }
+  else if (t.dataset.role) { role = t.dataset.role; say(`Now acting as ${role === "analyst" ? "Alice (analyst)" : "Bob (reviewer)"}.`); render(); }
+  else if (t.dataset.a) act(t.dataset.a);
+  else if (t.dataset.fl) { filter = t.dataset.fl; render(); }
+  else if (t.dataset.save) dispose(t.dataset.save);
+});
+$("loadex").onclick = () => { $("paste").value = JSON.stringify(rec(key).q, null, 2); };
+$("run").onclick = () => {
+  const m = $("pmsg");
+  try {
+    const q = JSON.parse($("paste").value);
+    if (!q.vendor || !q.vendor.name || !q.vendor.service) throw new Error("vendor.name and vendor.service are required");
+    if (!Array.isArray(q.responses)) throw new Error("responses must be a list");
+    const bad = q.responses.filter(r => !["yes", "no", "partial", "na"].includes(r.answer)).map(r => r.id);
+    if (bad.length) throw new Error("answers must be yes, no, partial or na (check " + bad.slice(0, 5).join(", ") + ")");
+    const k = "custom" + Date.now(); store[k + "_q"] = q; key = k; filter = "All";
+    m.className = "msg"; m.textContent = "Analyzed. Scroll up to see the result."; render(); location.hash = "summary";
+  } catch (err) { m.className = "msg err"; m.textContent = "Could not analyze: " + err.message; }
+};
+render();
+}
+</script>
+</body>
+</html>

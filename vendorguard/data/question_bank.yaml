@@ -1,0 +1,494 @@
+# VendorGuard question bank
+#
+# Each question is written so that "yes" is the expected (secure) answer.
+#   impact        1 (minor) .. 5 (severe) consequence if the control is missing
+#   iso           ISO/IEC 27001:2022 Annex A control identifiers
+#   isms          ISO/IEC 27001:2022 management-system clauses (4-10)
+#   soc2          AICPA Trust Services Criteria identifiers
+#   applies_to    data types that make the question mandatory ("all" = always)
+#   evidence      true if a "yes" must be backed by an evidence artifact
+#   na_allowed    true if "na" is an acceptable answer
+#
+# Remediation text is original guidance, not text from the standards.
+
+version: "2026.11"
+
+domains:
+  GOV: Governance & ISMS
+  TPR: Supply chain & subprocessors
+  HR: People security
+  AST: Asset management
+  DAT: Data protection & cryptography
+  PRV: Privacy
+  IAM: Identity & access management
+  OPS: Security operations
+  NET: Network security
+  DEV: Secure development
+  CLD: Cloud security
+  INC: Incident management
+  BCP: Resilience & continuity
+  PHY: Physical security
+
+questions:
+  - id: GOV-01
+    title: Approved information security policy
+    domain: GOV
+    question: Do you maintain a documented information security policy that is approved by senior management and reviewed at least annually?
+    impact: 3
+    iso: ["5.1", "5.4"]
+    isms: ["5.2"]
+    soc2: ["CC1.1", "CC2.1"]
+    applies_to: all
+    evidence: true
+    remediation: Publish an information security policy approved by an executive sponsor, set an annual review cycle, and record approval dates and version history.
+    contract_clause: Vendor shall maintain a written information security program reviewed at least annually and provide a summary on request.
+
+  - id: GOV-02
+    title: Accountable security leader
+    domain: GOV
+    question: Is there a named individual (e.g. CISO or Head of Security) accountable for information security?
+    impact: 3
+    iso: ["5.2", "5.4"]
+    isms: ["5.1"]
+    soc2: ["CC1.3"]
+    applies_to: all
+    evidence: false
+    remediation: Formally assign accountability for information security to a named leader with documented responsibilities and reporting lines to executive management.
+
+  - id: GOV-03
+    title: Annual risk assessment and treatment
+    domain: GOV
+    question: Do you perform a formal information security risk assessment at least annually and track treatment decisions?
+    impact: 4
+    iso: ["5.7", "5.8"]
+    isms: ["6.1.2", "6.1.3"]
+    soc2: ["CC3.1", "CC3.2"]
+    applies_to: all
+    evidence: true
+    remediation: Run an annual risk assessment using a defined methodology (asset, threat, likelihood, impact), keep a risk register with owners, and document treatment decisions in a Statement of Applicability.
+
+  - id: GOV-04
+    title: Independent review of the security program
+    domain: GOV
+    question: Is your security program independently reviewed (internal audit or external assessment) at least annually?
+    impact: 3
+    iso: ["5.35", "5.36"]
+    isms: ["9.2", "9.3"]
+    soc2: ["CC4.1"]
+    applies_to: all
+    evidence: true
+    remediation: Establish an internal audit program covering the ISMS on a defined cycle, hold management reviews of the results, and track corrective actions to closure.
+
+  - id: TPR-01
+    title: Subprocessor inventory and assessment
+    domain: TPR
+    question: Do you maintain an inventory of subprocessors that handle customer data and assess their security before onboarding and periodically?
+    impact: 4
+    iso: ["5.19", "5.21", "5.22"]
+    isms: []
+    soc2: ["CC9.2"]
+    applies_to: all
+    evidence: true
+    remediation: Build a subprocessor register (service, data shared, location), assess each against a tiered security questionnaire before onboarding, and re-assess high-risk subprocessors annually.
+    contract_clause: Vendor shall notify Customer at least 30 days before adding or replacing a subprocessor that processes Customer Data.
+
+  - id: TPR-02
+    title: Security terms in subprocessor contracts
+    domain: TPR
+    question: Do your contracts with subprocessors include security, confidentiality and breach-notification requirements?
+    impact: 3
+    iso: ["5.20"]
+    isms: []
+    soc2: ["CC9.2"]
+    applies_to: all
+    evidence: false
+    remediation: Add a standard security schedule to subprocessor agreements covering confidentiality, minimum controls, audit rights and breach notification timelines.
+
+  - id: HR-01
+    title: Personnel background screening
+    domain: HR
+    question: Do you perform background screening for personnel with access to customer data, where legally permitted?
+    impact: 3
+    iso: ["6.1"]
+    isms: []
+    soc2: ["CC1.4"]
+    applies_to: all
+    evidence: false
+    remediation: Introduce risk-based pre-employment screening for roles with access to customer data, in line with local law, and record completion before access is granted.
+
+  - id: HR-02
+    title: Security awareness training
+    domain: HR
+    question: Do all personnel complete security awareness training at onboarding and at least annually?
+    impact: 3
+    iso: ["6.3"]
+    isms: ["7.2"]
+    soc2: ["CC2.2"]
+    applies_to: all
+    evidence: true
+    remediation: Deploy mandatory security awareness training at onboarding and annually (including phishing simulations), and track completion rates with escalation for non-completion.
+
+  - id: HR-03
+    title: Confidentiality agreements
+    domain: HR
+    question: Are all employees and contractors bound by confidentiality or non-disclosure agreements?
+    impact: 3
+    iso: ["6.2", "6.6"]
+    isms: []
+    soc2: ["C1.1"]
+    applies_to: all
+    evidence: false
+    remediation: Require signed confidentiality agreements for all employees and contractors before access is provisioned, and review the template with legal counsel.
+
+  - id: HR-04
+    title: Timely access revocation on exit
+    domain: HR
+    question: Is access revoked within 24 hours when an employee or contractor leaves or changes role?
+    impact: 4
+    iso: ["6.5", "5.18", "5.11"]
+    isms: []
+    soc2: ["CC6.2", "CC6.3"]
+    applies_to: all
+    evidence: true
+    remediation: Automate de-provisioning from the HR system to the identity provider so access is removed within 24 hours of termination, and reconcile monthly.
+
+  - id: AST-01
+    title: Asset inventory
+    domain: AST
+    question: Do you maintain an up-to-date inventory of systems and assets that store or process customer data?
+    impact: 3
+    iso: ["5.9", "5.10"]
+    isms: []
+    soc2: ["CC6.1"]
+    applies_to: all
+    evidence: true
+    remediation: Maintain an automated asset inventory (cloud resources, endpoints, SaaS) with an owner and data classification for each asset, reconciled at least quarterly.
+
+  - id: DAT-01
+    title: Data classification
+    domain: DAT
+    question: Do you have a data classification scheme and handle customer data according to its classification?
+    impact: 3
+    iso: ["5.12", "5.13"]
+    isms: []
+    soc2: ["C1.1"]
+    applies_to: all
+    evidence: true
+    remediation: Define a classification scheme (e.g. Public, Internal, Confidential, Restricted) with handling rules per level, and label customer data as Confidential or higher.
+
+  - id: DAT-02
+    title: Encryption at rest
+    domain: DAT
+    question: Is customer data encrypted at rest using strong encryption (e.g. AES-256)?
+    impact: 5
+    iso: ["8.24"]
+    isms: []
+    soc2: ["CC6.1", "C1.1"]
+    applies_to: all
+    evidence: true
+    remediation: Enable encryption at rest for all datastores, backups and object storage holding customer data using AES-256 or equivalent, with keys held in a managed KMS.
+    contract_clause: Vendor shall encrypt Customer Data at rest and in transit using industry-standard algorithms.
+
+  - id: DAT-03
+    title: Encryption in transit
+    domain: DAT
+    question: Is customer data encrypted in transit over public and internal networks using TLS 1.2 or higher?
+    impact: 5
+    iso: ["8.24", "5.14"]
+    isms: []
+    soc2: ["CC6.7"]
+    applies_to: all
+    evidence: true
+    remediation: Enforce TLS 1.2+ on all external endpoints, disable legacy protocols and weak ciphers, and extend encryption to service-to-service traffic.
+
+  - id: DAT-04
+    title: Key management
+    domain: DAT
+    question: Are encryption keys managed in a dedicated key management service with access controls and rotation?
+    impact: 4
+    iso: ["8.24"]
+    isms: []
+    soc2: ["CC6.1"]
+    applies_to: all
+    evidence: false
+    remediation: Move keys into a managed KMS or HSM, restrict key-administration rights, enable automatic rotation, and log all key usage.
+
+  - id: DAT-05
+    title: Data deletion at contract end
+    domain: DAT
+    question: Do you securely delete or return customer data within a defined period after contract termination and provide confirmation?
+    impact: 4
+    iso: ["8.10", "5.33", "7.14"]
+    isms: []
+    soc2: ["C1.2", "CC6.5"]
+    applies_to: all
+    evidence: false
+    remediation: Define a data retention schedule and an offboarding procedure that deletes customer data (including backups, within their rotation) within 30-90 days and issues a written deletion certificate.
+    contract_clause: Upon termination, Vendor shall return or securely delete Customer Data within 30 days and certify deletion in writing.
+
+  - id: DAT-06
+    title: Production data kept out of test
+    domain: DAT
+    question: Is production customer data prohibited from non-production environments, or masked before use in testing?
+    impact: 3
+    iso: ["8.11", "8.33"]
+    isms: []
+    soc2: ["C1.1"]
+    applies_to: all
+    evidence: false
+    remediation: Prohibit copying production data into dev/test, or use masking/synthetic data generation, and monitor for policy violations.
+
+  - id: DAT-07
+    title: Data loss prevention
+    domain: DAT
+    question: Do you have data loss prevention controls to detect or block unauthorized exfiltration of customer data?
+    impact: 3
+    iso: ["8.12"]
+    isms: []
+    soc2: ["C1.1"]
+    applies_to: [PII, PHI, payment]
+    evidence: false
+    remediation: Deploy DLP for email, endpoints and cloud storage tuned to customer data patterns, with alerting to the security team.
+
+  - id: PRV-01
+    title: Privacy program and DPA
+    domain: PRV
+    question: Do you have a privacy program that addresses applicable privacy laws (e.g. GDPR, CCPA) and will you sign a Data Processing Agreement?
+    impact: 5
+    iso: ["5.34", "5.31"]
+    isms: []
+    soc2: ["P1.0", "P4.0"]
+    applies_to: [PII, PHI]
+    evidence: true
+    remediation: Appoint a privacy lead, map personal data flows, document lawful bases and retention, and offer a standard Data Processing Agreement covering processor obligations.
+    contract_clause: The parties shall execute a Data Processing Agreement before any Personal Data is processed.
+
+  - id: IAM-01
+    title: Multi-factor authentication
+    domain: IAM
+    question: Is multi-factor authentication enforced for all workforce access to production systems, administrative consoles and email?
+    impact: 5
+    iso: ["8.5", "5.17"]
+    isms: []
+    soc2: ["CC6.1"]
+    applies_to: all
+    evidence: true
+    remediation: Enforce phishing-resistant MFA (FIDO2/WebAuthn preferred) through the identity provider for all workforce accounts, with no exceptions for administrators or service consoles.
+
+  - id: IAM-02
+    title: Centralized identity / SSO
+    domain: IAM
+    question: Is workforce identity centrally managed through single sign-on (SSO)?
+    impact: 3
+    iso: ["5.16"]
+    isms: []
+    soc2: ["CC6.1", "CC6.2"]
+    applies_to: all
+    evidence: false
+    remediation: Centralize workforce identities in an identity provider and integrate production systems and critical SaaS through SSO (SAML/OIDC).
+
+  - id: IAM-03
+    title: Least privilege and access reviews
+    domain: IAM
+    question: Is access to customer data granted on least privilege and reviewed at least quarterly?
+    impact: 4
+    iso: ["5.15", "5.18", "8.3"]
+    isms: []
+    soc2: ["CC6.2", "CC6.3"]
+    applies_to: all
+    evidence: true
+    remediation: Implement role-based access aligned to job function and run quarterly access reviews signed off by system owners, removing unused access.
+
+  - id: IAM-04
+    title: Privileged access management
+    domain: IAM
+    question: Is privileged (administrator/root) access restricted, individually attributable, and granted just-in-time or through a privileged access tool?
+    impact: 4
+    iso: ["8.2", "8.18", "5.3"]
+    isms: []
+    soc2: ["CC6.1", "CC6.3"]
+    applies_to: all
+    evidence: false
+    remediation: Remove standing admin access, use just-in-time elevation with approval and session logging, and prohibit shared or root credentials for day-to-day work.
+
+  - id: OPS-01
+    title: Vulnerability management SLAs
+    domain: OPS
+    question: Do you scan for vulnerabilities at least monthly and remediate critical vulnerabilities within 15 days?
+    impact: 5
+    iso: ["8.8"]
+    isms: []
+    soc2: ["CC7.1"]
+    applies_to: all
+    evidence: true
+    remediation: Run authenticated vulnerability scans across infrastructure and containers at least weekly, define remediation SLAs (critical 15 days, high 30 days) and report SLA compliance monthly.
+
+  - id: OPS-02
+    title: Annual penetration test
+    domain: OPS
+    question: Is an independent penetration test of the service performed at least annually, with findings remediated?
+    impact: 4
+    iso: ["8.29", "5.35"]
+    isms: []
+    soc2: ["CC4.1"]
+    applies_to: all
+    evidence: true
+    remediation: Commission an annual third-party penetration test of the application and infrastructure, track findings to closure, and share an executive summary with customers.
+
+  - id: OPS-03
+    title: Endpoint protection / EDR
+    domain: OPS
+    question: Are endpoints and servers protected with anti-malware or EDR, centrally managed and monitored?
+    impact: 3
+    iso: ["8.7", "8.1"]
+    isms: []
+    soc2: ["CC6.8"]
+    applies_to: all
+    evidence: false
+    remediation: Deploy centrally managed EDR on all endpoints and servers, alert on detections to the security team, and enforce disk encryption and screen lock on laptops.
+
+  - id: OPS-04
+    title: Centralized logging and monitoring
+    domain: OPS
+    question: Are security logs centrally collected, protected from tampering, retained for at least 12 months, and monitored for alerts?
+    impact: 4
+    iso: ["8.15", "8.16", "8.17"]
+    isms: []
+    soc2: ["CC7.2"]
+    applies_to: all
+    evidence: true
+    remediation: Centralize audit and security logs in a SIEM with immutable storage, retain for at least 12 months, define detection use cases and route alerts to an on-call responder.
+
+  - id: OPS-05
+    title: Change management
+    domain: OPS
+    question: Are changes to production reviewed, approved and tested through a formal change management process?
+    impact: 3
+    iso: ["8.32"]
+    isms: []
+    soc2: ["CC8.1"]
+    applies_to: all
+    evidence: false
+    remediation: Require peer-reviewed pull requests, automated testing and recorded approval for production changes, with an emergency-change procedure and retrospective review.
+
+  - id: OPS-06
+    title: Hardened configuration baselines
+    domain: OPS
+    question: Are systems built from hardened configuration baselines (e.g. CIS Benchmarks) with drift detection?
+    impact: 3
+    iso: ["8.9", "8.19"]
+    isms: []
+    soc2: ["CC7.1"]
+    applies_to: all
+    evidence: false
+    remediation: Adopt CIS-aligned baselines through infrastructure-as-code and golden images, and detect configuration drift automatically.
+
+  - id: NET-01
+    title: Network segmentation and filtering
+    domain: NET
+    question: Are production networks segmented from corporate and non-production networks, with ingress and egress filtering?
+    impact: 4
+    iso: ["8.20", "8.21", "8.22"]
+    isms: []
+    soc2: ["CC6.6"]
+    applies_to: all
+    evidence: false
+    remediation: Segment production into isolated network zones, restrict ingress to required ports via security groups/WAF, restrict egress, and review rules quarterly.
+
+  - id: DEV-01
+    title: Secure development life cycle
+    domain: DEV
+    question: Do you follow a secure development life cycle including security code review, SAST and dependency scanning?
+    impact: 4
+    iso: ["8.25", "8.26", "8.28", "8.29"]
+    isms: []
+    soc2: ["CC8.1"]
+    applies_to: all
+    evidence: true
+    remediation: Embed SAST, software composition analysis and secret scanning in CI, block merges on critical findings, and train developers on secure coding annually.
+
+  - id: DEV-02
+    title: Environment separation
+    domain: DEV
+    question: Are development, test and production environments separated, with restricted access to production and source code?
+    impact: 3
+    iso: ["8.31", "8.4"]
+    isms: []
+    soc2: ["CC8.1", "CC6.1"]
+    applies_to: all
+    evidence: false
+    remediation: Separate environments into distinct accounts or projects, restrict production access to on-call roles, and protect source repositories with branch protection and access reviews.
+
+  - id: CLD-01
+    title: Cloud posture monitoring
+    domain: CLD
+    question: Do you continuously monitor your cloud environment for misconfigurations (e.g. CSPM) and understand your shared-responsibility obligations?
+    impact: 4
+    iso: ["5.23", "8.9"]
+    isms: []
+    soc2: ["CC7.1"]
+    applies_to: all
+    evidence: false
+    remediation: Enable a CSPM tool or native cloud security services across all accounts, document the shared-responsibility split with each cloud provider, and remediate high-severity misconfigurations within 7 days.
+
+  - id: INC-01
+    title: Tested incident response plan
+    domain: INC
+    question: Do you have a documented incident response plan that is tested at least annually (e.g. tabletop exercise)?
+    impact: 5
+    iso: ["5.24", "5.25", "5.26", "5.27", "5.28"]
+    isms: ["10.2"]
+    soc2: ["CC7.3", "CC7.4", "CC7.5"]
+    applies_to: all
+    evidence: true
+    remediation: Document an incident response plan with roles, severity levels, escalation and evidence-handling steps, run an annual tabletop exercise, and record lessons learned.
+
+  - id: INC-02
+    title: 72-hour breach notification
+    domain: INC
+    question: Will you notify customers of a security incident affecting their data within 72 hours of discovery?
+    impact: 5
+    iso: ["5.24", "5.26", "6.8"]
+    isms: []
+    soc2: ["CC2.3", "P6.0"]
+    applies_to: all
+    evidence: false
+    remediation: Commit contractually to notify affected customers within 72 hours of confirming an incident, and maintain customer contact lists and notification templates.
+    contract_clause: Vendor shall notify Customer without undue delay, and in any case within 72 hours, after becoming aware of a Security Incident affecting Customer Data.
+
+  - id: BCP-01
+    title: Tested, encrypted backups
+    domain: BCP
+    question: Are backups of customer data performed regularly, stored separately, encrypted, and restore-tested at least annually?
+    impact: 4
+    iso: ["8.13"]
+    isms: []
+    soc2: ["A1.2"]
+    applies_to: all
+    evidence: true
+    remediation: Take automated, encrypted backups to a separate account or region with immutability, and perform and document restore tests at least annually.
+
+  - id: BCP-02
+    title: Business continuity and DR testing
+    domain: BCP
+    question: Do you have a business continuity and disaster recovery plan with defined RTO/RPO that is tested at least annually?
+    impact: 4
+    iso: ["5.29", "5.30", "8.14"]
+    isms: []
+    soc2: ["A1.3", "CC9.1"]
+    applies_to: all
+    evidence: true
+    remediation: Define RTO/RPO per service, design redundancy across availability zones, and run an annual DR test with documented results and follow-up actions.
+
+  - id: PHY-01
+    title: Physical security of hosting facilities
+    domain: PHY
+    question: Are facilities hosting customer data physically secured (badge access, monitoring, environmental controls), or hosted with a provider whose physical controls are independently audited?
+    impact: 2
+    iso: ["7.1", "7.2", "7.4", "7.5"]
+    isms: []
+    soc2: ["CC6.4"]
+    applies_to: all
+    na_allowed: false
+    evidence: false
+    remediation: Host in data centers with independently audited physical controls (e.g. major cloud providers) and obtain their assurance reports; secure office areas with badge access and visitor logs.

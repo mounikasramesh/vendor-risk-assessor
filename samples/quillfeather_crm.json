@@ -1,0 +1,321 @@
+{
+  "questionnaire_version": "2026.11",
+  "submitted": "2026-11-18",
+  "vendor": {
+    "name": "Quillfeather CRM",
+    "service": "Customer relationship management platform for the sales team",
+    "data_types": [
+      "PII"
+    ],
+    "data_classification": "confidential",
+    "business_criticality": "high",
+    "access_level": "read_write",
+    "record_volume": "100k-1m",
+    "hosting": "Cloud (two regions)",
+    "regions": [
+      "US"
+    ],
+    "subprocessors": [
+      "Marrowgate Email Relay"
+    ],
+    "contacts": [
+      {
+        "name": "Theo Lindqvist",
+        "email": "theo@quillfeather.example",
+        "role": "VP Engineering"
+      }
+    ]
+  },
+  "certifications": [
+    {
+      "type": "ISO27001",
+      "standard_version": "2013",
+      "certificate_id": "QF-ISMS-0042",
+      "certification_body": "Northmark Certification Ltd",
+      "issued": "2024-04-15",
+      "expires": "2027-04-14",
+      "scope": "Corporate IT and HR systems at the Boston office",
+      "scope_covers_service": false
+    },
+    {
+      "type": "SOC2",
+      "report_type": "Type I",
+      "period_end": "2026-08-31",
+      "auditor": "Pell Assurance Partners"
+    }
+  ],
+  "responses": [
+    {
+      "id": "GOV-01",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "gov-01.pdf"
+      ]
+    },
+    {
+      "id": "GOV-02",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "gov-02.pdf"
+      ]
+    },
+    {
+      "id": "GOV-03",
+      "answer": "yes",
+      "comment": "Risk register maintained in a spreadsheet, reviewed annually.",
+      "evidence": [
+        "risk-register-extract.xlsx"
+      ]
+    },
+    {
+      "id": "GOV-04",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "gov-04.pdf"
+      ]
+    },
+    {
+      "id": "TPR-01",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "tpr-01.pdf"
+      ]
+    },
+    {
+      "id": "HR-01",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "hr-01.pdf"
+      ]
+    },
+    {
+      "id": "HR-02",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "hr-02.pdf"
+      ]
+    },
+    {
+      "id": "HR-03",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "hr-03.pdf"
+      ]
+    },
+    {
+      "id": "HR-04",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "hr-04.pdf"
+      ]
+    },
+    {
+      "id": "AST-01",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "ast-01.pdf"
+      ]
+    },
+    {
+      "id": "DAT-01",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "dat-01.pdf"
+      ]
+    },
+    {
+      "id": "DAT-02",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "dat-02.pdf"
+      ]
+    },
+    {
+      "id": "DAT-03",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "dat-03.pdf"
+      ]
+    },
+    {
+      "id": "DAT-04",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "dat-04.pdf"
+      ]
+    },
+    {
+      "id": "DAT-05",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "dat-05.pdf"
+      ]
+    },
+    {
+      "id": "DAT-06",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "dat-06.pdf"
+      ]
+    },
+    {
+      "id": "PRV-01",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "prv-01.pdf"
+      ]
+    },
+    {
+      "id": "IAM-01",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "iam-01.pdf"
+      ]
+    },
+    {
+      "id": "IAM-02",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "iam-02.pdf"
+      ]
+    },
+    {
+      "id": "IAM-03",
+      "answer": "partial",
+      "comment": "Access reviews are annual, not quarterly.",
+      "evidence": []
+    },
+    {
+      "id": "IAM-04",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "iam-04.pdf"
+      ]
+    },
+    {
+      "id": "OPS-01",
+      "answer": "yes",
+      "comment": "Weekly scanning; critical patches within 30 days.",
+      "evidence": [
+        "vuln-sla-report.pdf"
+      ]
+    },
+    {
+      "id": "OPS-02",
+      "answer": "yes",
+      "comment": "Penetration test planned for next quarter; last test was 2024.",
+      "evidence": []
+    },
+    {
+      "id": "OPS-03",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "ops-03.pdf"
+      ]
+    },
+    {
+      "id": "OPS-04",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "ops-04.pdf"
+      ]
+    },
+    {
+      "id": "OPS-05",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "ops-05.pdf"
+      ]
+    },
+    {
+      "id": "OPS-06",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "ops-06.pdf"
+      ]
+    },
+    {
+      "id": "NET-01",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "net-01.pdf"
+      ]
+    },
+    {
+      "id": "DEV-01",
+      "answer": "yes",
+      "comment": "SAST in CI; dependency scanning only on the main repo.",
+      "evidence": [
+        "ci-pipeline.png"
+      ]
+    },
+    {
+      "id": "DEV-02",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "dev-02.pdf"
+      ]
+    },
+    {
+      "id": "CLD-01",
+      "answer": "no",
+      "comment": "",
+      "evidence": []
+    },
+    {
+      "id": "INC-01",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "inc-01.pdf"
+      ]
+    },
+    {
+      "id": "INC-02",
+      "answer": "partial",
+      "comment": "Our standard contract commits to notification within 5 business days.",
+      "evidence": []
+    },
+    {
+      "id": "BCP-01",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "bcp-01.pdf"
+      ]
+    },
+    {
+      "id": "PHY-01",
+      "answer": "yes",
+      "comment": "",
+      "evidence": [
+        "phy-01.pdf"
+      ]
+    }
+  ]
+}

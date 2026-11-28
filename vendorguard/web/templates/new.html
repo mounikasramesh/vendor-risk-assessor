@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}New assessment{% endblock %}
+{% block content %}
+<h1>New vendor assessment</h1>
+<form method="post" enctype="multipart/form-data" class="card form">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <fieldset>
+    <legend>Questionnaire</legend>
+    <label>Use a fictional sample
+      <select name="sample">
+        <option value="">Choose a sample</option>
+        {% for s in samples %}<option value="{{ s }}">{{ s.replace('_',' ').title() }}</option>{% endfor %}
+      </select>
+    </label>
+    <p class="muted small">or</p>
+    <label>Upload a questionnaire (.json, max 1 MB) <input type="file" name="file" accept=".json,application/json"></label>
+  </fieldset>
+  <fieldset>
+    <legend>AI assistance</legend>
+    <label class="check"><input type="checkbox" name="use_ai" {% if ai_available %}checked{% else %}disabled{% endif %}>
+      Enrich with an LLM (redacted data only)</label>
+    <p class="muted small">Before anything is sent, the vendor name, contacts and subprocessor names are pseudonymized and secrets, emails, phone numbers and IPs are masked.
+      Restricted-classification data is never sent. With no API key, or if the call fails, the deterministic rules engine runs on its own.
+      AI output is advisory: a human reviewer must disposition every AI-identified finding before the report can be approved.</p>
+  </fieldset>
+  <button class="primary">Run assessment</button>
+</form>
+{% endblock %}

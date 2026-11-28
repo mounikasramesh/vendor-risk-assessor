@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<h1>Audit log</h1>
+{% if ok %}
+  <div class="banner published">Hash chain verified: {{ entries|length }} entries, no tampering detected.</div>
+{% else %}
+  <div class="banner draft">Hash chain BROKEN at entry {{ bad }}. The log has been modified outside the application.</div>
+{% endif %}
+<table class="grid compact">
+  <thead><tr><th>#</th><th>Time (UTC)</th><th>Actor</th><th>Action</th><th>Assessment</th><th>Detail</th><th>Hash</th></tr></thead>
+  <tbody>
+  {% for e in entries %}
+    <tr><td>{{ e.seq }}</td><td class="small">{{ e.ts }}</td><td>{{ e.actor }}</td><td><code>{{ e.action }}</code></td>
+      <td class="small">{% if e.assessment_id %}<a href="{{ url_for('view', aid=e.assessment_id) }}">{{ e.assessment_id }}</a>{% endif %}</td>
+      <td class="small">{{ e.detail }}</td><td class="small muted"><code>{{ e.hash[:12] }}</code></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

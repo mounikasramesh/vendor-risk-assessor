@@ -1,0 +1,15 @@
+[project]
+name = "vendorguard"
+version = "0.1.0"
+description = "AI-assisted third-party risk management: vendor questionnaire gap analysis mapped to ISO/IEC 27001:2022 with human review"
+requires-python = ">=3.10"
+dependencies = ["flask>=3.0", "pydantic>=2.6", "pyyaml>=6.0", "cryptography>=42.0", "requests>=2.31"]
+
+[project.scripts]
+vendorguard = "vendorguard.cli:main"
+
+[tool.setuptools.package-data]
+vendorguard = ["data/*.yaml", "web/templates/*.html", "web/static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

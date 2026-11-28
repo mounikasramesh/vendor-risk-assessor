@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Assessments{% endblock %}
+{% block content %}
+<div class="pagehead">
+  <h1>Vendor assessments</h1>
+  {% if user.can('create') %}<a class="button primary" href="{{ url_for('new_assessment') }}">New assessment</a>{% endif %}
+</div>
+{% if not user.can('view_drafts') %}<p class="muted">You can see published reports only.</p>{% endif %}
+{% if items %}
+<table class="grid">
+  <thead><tr><th>Vendor</th><th>Inherent</th><th>Residual</th><th>Assurance</th><th>Findings</th><th>State</th><th>Created</th></tr></thead>
+  <tbody>
+  {% for a in items %}
+    <tr>
+      <td><a href="{{ url_for('view', aid=a.id) }}"><b>{{ a.vendor_name }}</b></a><div class="muted small">rev {{ a.revision }} · {{ a.id }}</div></td>
+      <td><span class="pill {{ a.inherent_risk|sevclass }}">{{ a.inherent_risk }}</span></td>
+      <td><span class="pill {{ a.residual_rating|sevclass }}">{{ a.residual_rating }} · {{ a.residual_score }}</span></td>
+      <td class="small">{{ a.certification.summary }}</td>
+      <td>{{ a.findings|length }}</td>
+      <td><span class="state state-{{ a.state.value }}">{{ a.state.value.replace('_',' ') }}</span></td>
+      <td class="small muted">{{ a.created_at[:10] }} · {{ a.created_by }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="card empty">No assessments yet.{% if user.can('create') %} <a href="{{ url_for('new_assessment') }}">Start one from a sample questionnaire.</a>{% endif %}</div>
+{% endif %}
+{% endblock %}
