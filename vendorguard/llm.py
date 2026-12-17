@@ -115,7 +115,6 @@ class AnthropicClient:
             json={
                 "model": self.model,
                 "max_tokens": 4000,
-                "temperature": 0,
                 "system": system,
                 "messages": [{"role": "user", "content": user}],
             },
